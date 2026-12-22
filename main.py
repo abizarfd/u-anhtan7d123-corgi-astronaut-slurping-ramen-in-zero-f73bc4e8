@@ -132,23 +132,27 @@ def draw_window(img, d):
         circ(sd, x, y, rr * 0.55, (255, 255, 240))
     for x, y in [(480, 260), (730, 330), (860, 210), (540, 420), (660, 520)]:
         circ(sd, x, y, 3, (200, 220, 255))
-    # Earth: big blue limb rising from the bottom of the window
-    ell(sd, (cx - 430, cy + 40, cx + 430, cy + 620), (52, 128, 222))
-    ell(sd, (cx - 430, cy + 40, cx + 430, cy + 620), None)
-    # continents (soft green blobs hugging the limb)
-    for ex, ey, rx, ry, ang in [(470, 640, 120, 46, -18), (700, 600, 150, 52, 10),
-                                (860, 680, 90, 40, 24), (590, 720, 110, 42, -6)]:
+    # Earth: strongly curved blue limb rising into the window, so the
+    # planet reads as a planet at thumbnail size, not a flat band.
+    ell(sd, (cx - 370, cy + 78, cx + 370, cy + 818), (46, 122, 220))
+    ell(sd, (cx - 330, cy + 96, cx + 300, cy + 700), (66, 148, 236))
+    # continents: smaller green islands following the curve
+    for ex, ey, rx, ry, ang in [(486, 618, 74, 30, -22), (660, 566, 96, 34, 6),
+                                (838, 634, 66, 28, 26), (574, 694, 82, 30, -8),
+                                (760, 724, 74, 28, 14)]:
         rotated_ellipse(space, ex, ey, rx, ry, ang, (84, 196, 120))
-    # cloud swirls
-    for ex, ey, rx, ry, ang in [(520, 590, 130, 26, -14), (760, 660, 150, 30, 8),
-                                (640, 760, 170, 34, -4), (880, 600, 90, 22, 20),
-                                (430, 720, 100, 24, 12)]:
+        rotated_ellipse(space, ex - 18, ey - 8, rx // 2, ry // 2, ang,
+                        (116, 214, 140))
+    # cloud swirls, kept off the limb line so the curve stays clean
+    for ex, ey, rx, ry, ang in [(540, 656, 92, 20, -14), (742, 626, 104, 22, 8),
+                                (636, 752, 118, 24, -4), (866, 700, 62, 17, 20),
+                                (452, 716, 68, 18, 12)]:
         rotated_ellipse(space, ex, ey, rx, ry, ang, (240, 248, 255))
     # atmosphere rim light along the limb
-    sd.arc(box(cx - 430, cy + 40, cx + 430, cy + 620), start=180, end=360,
-           fill=(150, 216, 255), width=sc(10))
-    sd.arc(box(cx - 414, cy + 56, cx + 414, cy + 604), start=185, end=355,
-           fill=(210, 240, 255), width=sc(5))
+    sd.arc(box(cx - 370, cy + 78, cx + 370, cy + 818), start=180, end=360,
+           fill=(150, 216, 255), width=sc(12))
+    sd.arc(box(cx - 352, cy + 96, cx + 352, cy + 800), start=186, end=354,
+           fill=(215, 242, 255), width=sc(6))
     # clip to porthole
     mask = Image.new("L", (sc(W), sc(H)), 0)
     md = ImageDraw.Draw(mask)
@@ -211,11 +215,11 @@ def draw_corgi(img, d):
                         fill=(70, 96, 150), outline=INK, width=sc(4))
     line(d, [(438, 679), (470, 679), (484, 672), (500, 686), (518, 679)],
          (140, 240, 200), 5)
-    # mission patch: tiny ramen bowl
-    circ(d, 352, 612, 34, (255, 214, 120), INK, 5)
-    d.pieslice(box(330, 596, 374, 640), start=0, end=180, fill=RED, outline=INK,
+    # mission patch: tiny ramen bowl, low on the belly where nothing covers it
+    circ(d, 338, 700, 36, (255, 214, 120), INK, 5)
+    d.pieslice(box(314, 684, 362, 732), start=0, end=180, fill=RED, outline=INK,
                width=sc(4))
-    line(d, [(340, 600), (348, 586), (358, 600), (366, 586)], INK, 4)
+    line(d, [(326, 688), (334, 672), (344, 688), (352, 672)], INK, 4)
     # suit stripes on the sides
     d.arc(box(258, 520, 560, 800), start=120, end=205, fill=RED, width=sc(16))
     d.arc(box(340, 520, 650, 820), start=-25, end=45, fill=TEAL, width=sc(16))
@@ -327,7 +331,7 @@ def draw_ramen(img, d):
     for x, y in [(250, 138), (286, 148), (205, 158)]:
         circ(cd, x, y, 8, (96, 200, 110), INK, 3)
     cup = cup.rotate(-10, expand=True, resample=Image.BICUBIC)
-    img.alpha_composite(cup, (sc(612), sc(612)))
+    img.alpha_composite(cup, (sc(600), sc(588)))
 
     # --- chopsticks lifting a noodle bundle from cup toward the mouth ---
     line(d, [(700, 700), (560, 520)], (146, 92, 52), 13)
@@ -367,11 +371,9 @@ def draw_ramen(img, d):
     # spring-onion rings
     for x, y in [(618, 396), (856, 520), (560, 700)]:
         circ(d, x, y, 13, None, (96, 200, 110), 8)
-    # steam curls rising (sideways, because space)
-    for sx, sy in [(760, 640), (820, 700)]:
-        pts = curve_pts((sx, sy), (sx + 34, sy - 40), (sx - 20, sy - 76),
-                        (sx + 22, sy - 116))
-        line(d, pts, (220, 238, 255), 10)
+    # one broth splat on the outside of the visor -- the slurp got away
+    rotated_ellipse(img, 612, 392, 20, 13, -30, (250, 184, 92), INK, 4)
+    circ(d, 604, 386, 5, (255, 240, 210))
     # tiny hearts of pure ramen joy near the helmet
     for hx, hy, s in [(676, 250, 16), (716, 196, 12), (640, 180, 10)]:
         circ(d, hx - s // 2, hy, s // 2 + 2, PINK)
